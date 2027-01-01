@@ -1,0 +1,22 @@
+<Project>
+
+  <!--
+    Shared build settings for all Zipify projects.
+    Target framework is .NET 10 (LTS) — switched from the spec's .NET 8 to match the
+    installed SDK, so no extra runtime needs installing to run the WPF app.
+  -->
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- 1591: don't require XML doc comments on every public member. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Company>Zipify</Company>
+    <Product>Zipify</Product>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+</Project>

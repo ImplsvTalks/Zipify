@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Zipify.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\zipify.ico</ApplicationIcon>
+    <AssemblyName>Zipify</AssemblyName>
+    <Product>Zipify</Product>
+    <AssemblyTitle>Zipify</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <Description>Zipify — a fast, modern archiving app by TreeLabs (WPF/MVVM).</Description>
+    <!-- Velopack needs a custom entry point so it can process update hooks before the UI. -->
+    <StartupObject>Zipify.App.Program</StartupObject>
+  </PropertyGroup>
+
+  <!-- Compile App.xaml as a Page (not ApplicationDefinition) so it does not generate its own
+       Main(); our Program.Main is the single entry point. -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\treelabs-logo.png" />
+    <Resource Include="Assets\zipify.png" />
+    <Resource Include="Assets\zipify.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Zipify.Core\Zipify.Core.csproj" />
+    <ProjectReference Include="..\Zipify.Recovery\Zipify.Recovery.csproj" />
+  </ItemGroup>
+
+</Project>

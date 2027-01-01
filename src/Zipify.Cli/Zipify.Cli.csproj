@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Zipify.Cli</RootNamespace>
+    <!-- Produces zipify.exe so scripts and scheduled tasks call "zipify …". -->
+    <AssemblyName>zipify</AssemblyName>
+    <Description>Zipify command-line interface: create, extract, list, test, hash, and schedule backups.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Zipify.Core\Zipify.Core.csproj" />
+    <ProjectReference Include="..\Zipify.Recovery\Zipify.Recovery.csproj" />
+  </ItemGroup>
+
+</Project>

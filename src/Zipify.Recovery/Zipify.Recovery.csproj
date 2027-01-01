@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Zipify.Recovery</RootNamespace>
+    <Description>Password-recovery engine (attack strategies, worker pool, progress reporting). Offline/local only. No UI dependencies.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Zipify.Core\Zipify.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Generators\bundled-wordlist.txt" />
+    <EmbeddedResource Include="Generators\names.txt" />
+    <EmbeddedResource Include="Generators\materials.txt" />
+    <EmbeddedResource Include="Generators\extra-words.txt" />
+  </ItemGroup>
+
+</Project>

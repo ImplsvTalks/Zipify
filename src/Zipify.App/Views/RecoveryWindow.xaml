@@ -1,0 +1,209 @@
+<Window x:Class="Zipify.App.Views.RecoveryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:Zipify.App.Converters"
+        Title="Password Recovery" Height="680" Width="640" WindowStartupLocation="CenterOwner"
+        Icon="/Assets/zipify.ico" Background="{DynamicResource SurfaceAppBrush}">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolVis"/>
+        <conv:NotNullToVisibilityConverter x:Key="NotNull"/>
+        <conv:InverseBooleanConverter x:Key="InverseBool"/>
+        <conv:EnumToBooleanConverter x:Key="EnumBool"/>
+    </Window.Resources>
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Background="{DynamicResource BrandGradient}" Padding="18,14">
+          <StackPanel Orientation="Horizontal">
+              <TextBlock Text="🔑" FontSize="18" VerticalAlignment="Center"/>
+              <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="Password Recovery" FontSize="17" FontWeight="Bold" Foreground="White"/>
+                  <TextBlock Text="Offline · local only · your own archives" FontSize="11.5" Foreground="#DBF5E9"/>
+              </StackPanel>
+          </StackPanel>
+      </Border>
+      <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Authorization notice gate -->
+        <Border Grid.Row="0" BorderBrush="#E0A800" BorderThickness="1" Background="#FFF8E1" Padding="12" CornerRadius="4">
+            <StackPanel>
+                <TextBlock FontWeight="Bold" Text="Use only on archives you own or are authorized to access."/>
+                <TextBlock TextWrapping="Wrap" Margin="0,4,0,8"
+                           Text="This tool recovers passwords only by guessing (dictionary and brute-force). There is no decryption backdoor, and it runs entirely on this computer — nothing is sent anywhere. Strong passwords are expected to be unrecoverable."/>
+                <CheckBox IsChecked="{Binding AuthorizationAcknowledged}"
+                          Content="I confirm I own this archive or am authorized to access it."/>
+            </StackPanel>
+        </Border>
+
+        <!-- Target -->
+        <Grid Grid.Row="1" Margin="0,12,0,0" IsEnabled="{Binding AuthorizationAcknowledged}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="Archive:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBlock Grid.Column="1" Text="{Binding ArchiveName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <Button Grid.Column="2" Content="Choose…" Width="90" Command="{Binding BrowseArchiveCommand}"/>
+        </Grid>
+
+        <!-- Attack configuration -->
+        <ScrollViewer Grid.Row="2" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto"
+                      IsEnabled="{Binding AuthorizationAcknowledged}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Content="Dictionary attack" Margin="0,0,16,0"
+                                 IsChecked="{Binding Mode, Converter={StaticResource EnumBool}, ConverterParameter=Dictionary}"/>
+                    <RadioButton Content="Hybrid (word + pattern)" Margin="0,0,16,0"
+                                 IsChecked="{Binding Mode, Converter={StaticResource EnumBool}, ConverterParameter=Hybrid}"/>
+                    <RadioButton Content="Mask / brute force"
+                                 IsChecked="{Binding Mode, Converter={StaticResource EnumBool}, ConverterParameter=Mask}"/>
+                </StackPanel>
+
+                <!-- Dictionary (also the base-word source for Hybrid) -->
+                <GroupBox Header="Words (dictionary / hybrid base words)" Margin="0,8,0,0"
+                          Visibility="{Binding ShowDictionaryOptions, Converter={StaticResource BoolVis}}">
+                    <StackPanel Margin="8">
+                        <CheckBox Content="Include bundled wordlist (common passwords &amp; everyday words)" IsChecked="{Binding IncludeBuiltInList}"/>
+                        <CheckBox Content="Include extended libraries (names, materials, dates)" IsChecked="{Binding UseExtendedCatalog}" Margin="0,6,0,0"/>
+                        <CheckBox Content="Mix tokens together (name+date, material+word… — large keyspace)" IsChecked="{Binding CombineTokens}" Margin="0,6,0,0"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding WordlistPath}"/>
+                            <Button Grid.Column="1" Content="Wordlist…" Width="90" Margin="8,0,0,0" Command="{Binding BrowseWordlistCommand}"/>
+                        </Grid>
+                        <WrapPanel Margin="0,8,0,0">
+                            <CheckBox Content="Append digit (0-9)" IsChecked="{Binding RuleAppendDigits}" Margin="0,0,16,8"/>
+                            <CheckBox Content="Append numbers (00-99, 1234, years…)" IsChecked="{Binding RuleAppendNumbers}" Margin="0,0,16,8"/>
+                            <CheckBox Content="Capitalize" IsChecked="{Binding RuleCapitalize}" Margin="0,0,16,8"/>
+                            <CheckBox Content="Leetspeak" IsChecked="{Binding RuleLeetspeak}" Margin="0,0,16,8"/>
+                            <CheckBox Content="Reverse" IsChecked="{Binding RuleReverse}" Margin="0,0,16,8"/>
+                            <CheckBox Content="Append symbols (!, @, 123!, 123@…)" IsChecked="{Binding RuleAppendSymbols}"/>
+                        </WrapPanel>
+                        <TextBlock Text="Personal words (your name, family, pets, places — one per line or comma-separated). Tried first and reversed/mangled."
+                                   TextWrapping="Wrap" Margin="0,10,0,4" Opacity="0.75"/>
+                        <TextBox Text="{Binding PersonalWords, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" MinLines="2" MaxLines="4"
+                                 VerticalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Hybrid: word + brute-forced affix -->
+                <GroupBox Header="Hybrid pattern (brute-forced affix on each base word)" Margin="0,8,0,0"
+                          Visibility="{Binding AttackIsHybrid, Converter={StaticResource BoolVis}}">
+                    <StackPanel Margin="8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Template:" VerticalAlignment="Center" Width="70"/>
+                            <ComboBox ItemsSource="{Binding HybridTemplates}" SelectedItem="{Binding SelectedHybridTemplate}" Width="280"/>
+                        </StackPanel>
+                        <TextBlock Text="Affix character classes" Style="{StaticResource SectionLabel}" Margin="0,10,0,2"/>
+                        <WrapPanel>
+                            <CheckBox Content="0-9" IsChecked="{Binding AffixDigits}" Margin="0,0,16,0"/>
+                            <CheckBox Content="symbols" IsChecked="{Binding AffixSymbols}" Margin="0,0,16,0"/>
+                            <CheckBox Content="a-z" IsChecked="{Binding AffixLower}" Margin="0,0,16,0"/>
+                            <CheckBox Content="A-Z" IsChecked="{Binding AffixUpper}"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Extra chars:" VerticalAlignment="Center" Width="90"/>
+                            <TextBox Text="{Binding AffixExtra}" Width="180"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Affix length:" VerticalAlignment="Center" Width="90"/>
+                            <TextBox Text="{Binding AffixMin, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
+                            <TextBlock Text="to" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                            <TextBox Text="{Binding AffixMax, UpdateSourceTrigger=PropertyChanged}" Width="50"/>
+                            <TextBlock Text="(0 = also try the word alone)" Style="{StaticResource Subtle}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Position:" VerticalAlignment="Center" Width="90"/>
+                            <RadioButton Content="After word (suffix)" IsChecked="{Binding AffixAsSuffix}" Margin="0,0,16,0"/>
+                            <RadioButton Content="Before word (prefix)" IsChecked="{Binding AffixAsSuffix, Converter={StaticResource InverseBool}}"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Subtle}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="Base words come from the Words box above — put your name/family/pets in Personal words for the &#8220;started with my name&#8221; case."/>
+                    </StackPanel>
+                </GroupBox>
+
+                <!-- Mask -->
+                <GroupBox Header="Mask / brute force" Margin="0,8,0,0"
+                          Visibility="{Binding AttackIsMask, Converter={StaticResource BoolVis}}">
+                    <StackPanel Margin="8">
+                        <WrapPanel>
+                            <CheckBox Content="a-z" IsChecked="{Binding CharLower}" Margin="0,0,16,0"/>
+                            <CheckBox Content="A-Z" IsChecked="{Binding CharUpper}" Margin="0,0,16,0"/>
+                            <CheckBox Content="0-9" IsChecked="{Binding CharDigits}" Margin="0,0,16,0"/>
+                            <CheckBox Content="symbols" IsChecked="{Binding CharSymbols}"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Extra chars:" VerticalAlignment="Center" Width="90"/>
+                            <TextBox Text="{Binding CustomChars}" Width="200"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Length:" VerticalAlignment="Center" Width="90"/>
+                            <TextBox Text="{Binding MinLength}" Width="50"/>
+                            <TextBlock Text="to" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                            <TextBox Text="{Binding MaxLength}" Width="50"/>
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Threads:" VerticalAlignment="Center" Width="90"/>
+                    <TextBox Text="{Binding Threads}" Width="50"/>
+                </StackPanel>
+
+                <!-- Pre-start crack-time estimate -->
+                <Border Margin="0,10,0,0" Padding="10,8" CornerRadius="4" Background="#FFF6E5" BorderBrush="#F0C675" BorderThickness="1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Benchmark" Width="100" VerticalAlignment="Top"
+                                Command="{Binding BenchmarkCommand}" IsEnabled="{Binding IsBenchmarking, Converter={StaticResource InverseBool}}"
+                                ToolTip="Measure real verification speed on this archive to sharpen the estimate"/>
+                        <StackPanel>
+                            <TextBlock Text="Estimated effort" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                            <TextBlock Text="{Binding EstimateText}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Live stats -->
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="10" Background="#F4F6F8" CornerRadius="4">
+            <StackPanel>
+                <ProgressBar Height="18" Minimum="0" Maximum="100" Value="{Binding Percent}" IsIndeterminate="{Binding IsIndeterminate}"/>
+                <WrapPanel Margin="0,8,0,0">
+                    <TextBlock Text="Tried: " FontWeight="SemiBold"/><TextBlock Text="{Binding TriedText}" Margin="0,0,16,0"/>
+                    <TextBlock Text="Keyspace: " FontWeight="SemiBold"/><TextBlock Text="{Binding KeyspaceText}" Margin="0,0,16,0"/>
+                    <TextBlock Text="Speed: " FontWeight="SemiBold"/><TextBlock Text="{Binding SpeedText}" Margin="0,0,16,0"/>
+                    <TextBlock Text="Elapsed: " FontWeight="SemiBold"/><TextBlock Text="{Binding ElapsedText}" Margin="0,0,16,0"/>
+                    <TextBlock Text="ETA: " FontWeight="SemiBold"/><TextBlock Text="{Binding EtaText}"/>
+                </WrapPanel>
+                <TextBlock Margin="0,4,0,0"><Run Text="Last tried: "/><Run Text="{Binding LastCandidate}"/></TextBlock>
+                <TextBlock Margin="0,6,0,0" Text="{Binding Status}" TextWrapping="Wrap"/>
+                <TextBlock Margin="0,6,0,0" FontWeight="Bold" Foreground="#1E7E34"
+                           Visibility="{Binding FoundPassword, Converter={StaticResource NotNull}}">
+                    <Run Text="Password found: "/><Run Text="{Binding FoundPassword}"/>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- Controls -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Load session…" Width="110" Margin="0,0,8,0" Command="{Binding LoadSessionCommand}"/>
+            <Button Content="Save session…" Width="110" Margin="0,0,8,0" Command="{Binding SaveSessionCommand}"/>
+            <Button Content="Start" Width="90" Margin="0,0,8,0" Command="{Binding StartCommand}"
+                    Style="{StaticResource AccentButton}"/>
+            <Button Content="Pause/Resume" Width="110" Margin="0,0,8,0" Command="{Binding PauseResumeCommand}"/>
+            <Button Content="Stop" Width="90" Command="{Binding StopCommand}"/>
+        </StackPanel>
+      </Grid>
+    </DockPanel>
+</Window>

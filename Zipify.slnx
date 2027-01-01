@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Zipify.App/Zipify.App.csproj" />
+    <Project Path="src/Zipify.Cli/Zipify.Cli.csproj" />
+    <Project Path="src/Zipify.Core/Zipify.Core.csproj" />
+    <Project Path="src/Zipify.Recovery/Zipify.Recovery.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Zipify.Tests/Zipify.Tests.csproj" />
+  </Folder>
+</Solution>

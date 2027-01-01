@@ -1,0 +1,38 @@
+<Window x:Class="Zipify.App.Views.PreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:Zipify.App.Converters"
+        Title="Preview" Height="560" Width="760" WindowStartupLocation="CenterOwner"
+        Icon="/Assets/zipify.ico" Background="{DynamicResource SurfaceAppBrush}">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolVis"/>
+    </Window.Resources>
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" Content="Open with default app"
+                    Command="{Binding OpenExternallyCommand}" Padding="10,4"/>
+            <TextBlock Text="{Binding Info}" VerticalAlignment="Center" Foreground="#555"/>
+        </DockPanel>
+
+        <Grid Margin="0,8,0,0">
+            <!-- Text -->
+            <TextBox Visibility="{Binding IsText, Converter={StaticResource BoolVis}}"
+                     Text="{Binding TextContent, Mode=OneWay}" IsReadOnly="True"
+                     FontFamily="Consolas" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                     TextWrapping="NoWrap"/>
+
+            <!-- Image -->
+            <ScrollViewer Visibility="{Binding IsImage, Converter={StaticResource BoolVis}}"
+                          HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Image Source="{Binding ImageSource}" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </ScrollViewer>
+
+            <!-- Unsupported -->
+            <TextBlock Visibility="{Binding IsUnsupported, Converter={StaticResource BoolVis}}"
+                       Text="No inline preview is available for this file. Use “Open with default app”."
+                       TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#777"/>
+        </Grid>
+    </DockPanel>
+</Window>
